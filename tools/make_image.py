@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
 """Render the 29 November 2026 world-news front page (1024x1024 PNG).
 
-Fresh build for news-image-20261129. Pure Pillow, no network, fully
-deterministic: same input -> same bytes. 43 stories, 11 regions,
-30 fields; 13 main cards in 13 distinct fields, each with a drawn
-scene and a black keyword badge; 30 more stories in three columns;
+Fresh build for news-image-20261129, version 2. Pure Pillow, no network, fully
+deterministic: same input -> same bytes. 46 stories, 11 regions,
+31 fields; 13 main cards in 13 distinct fields, each with a drawn
+scene and a black keyword badge; 33 more stories in three columns;
 numbers band, UTC timeline, DATE CHECK (earlier-day AND future-day
 exclusions) and a four-tier HOW SURE key.
 
 Every story was checked to have happened or been first reported on
 Sunday 29 November 2026 (UTC). Excluded and named in DATE CHECK:
-28 Nov items (Taiwan vote, Victoria landslide, Kunar blast, Russia
-drone claim, Macy's parade, LA quake, OpenAI v Apple, Honduras bus
-crash, Iran-Iraq warning, borehole rescue) and not-yet items
-(Duterte ICC trial, Chess Game 6, Estonia bus link, Dangote
-listing, Hasina return, Spain parliament). Myanmar strikes were
-26-28 Nov; the 60-dead toll is Sunday's count.
+28 Nov items (Victoria landslide, Kunar blast, Russia drone claim,
+Macy's parade, LA quake, OpenAI v Apple, Iran-Iraq warning) and
+not-yet items (Duterte ICC trial, Chess Game 6, Estonia bus link,
+Dangote listing, Hasina return, Spain parliament). Counted as
+29 Nov reports: Taiwan final count (votes 28 Nov, count out 29 Nov),
+Hormuz mine claim (tanker hit Sat night, claim reported Sun),
+Myanmar toll (strikes 26-28 Nov, toll is Sunday's count).
+
+v2 vs v1: adds the day's two missed headline stories - Zelensky's
+front-line ceasefire offer (main, big card) and the Hormuz tanker
+mine claim (ALSO, CLAIM) - plus the Taiwan final count (ALSO).
+Shariatpur moves from main to ALSO. OPEC+ moves from big to small
+card. Timeline swaps the minor Tsing Yi fire for Zelensky 17:33 UTC.
 
 Layout follows the 28 Nov champion (86.37%): top black bar with
 counts, huge serif date, red italic three-story subtitle, six-number
@@ -91,9 +98,14 @@ MAIN = [
          title="Pakistan sends troops to Saudi Arabia after Houthi strikes",
          body="First deployment under the August pact; 3 cruise missiles and a drone downed at Jeddah port.",
          src="PBS - BBC - SCMP"),
+    dict(place="KYIV", field="DIPLOMACY", region="EUROPE", tier="CONFIRMED",
+         badge="BIG COMPROMISE", scene="dove",
+         title="Zelensky offers front-line ceasefire",
+         body="Kyiv ready to stop where troops stand; Trump calls the offer 'progress'.",
+         src="Al Jazeera - RFE/RL"),
     dict(place="VIENNA", field="ENERGY", region="WORLD", tier="OFFICIAL",
          badge="NO DEAL", scene="derrick",
-         title="OPEC+ ends meeting with no deal on 2027 output",
+         title="OPEC+ fails to agree 2027 output levels",
          body="Ministers endorse a capacity assessment as the 2027 baseline; decision deferred to June 2027.",
          src="Reuters - OPEC"),
     dict(place="GENEVA", field="CHESS", region="EUROPE", tier="CONFIRMED",
@@ -141,14 +153,12 @@ MAIN = [
          title="Tugboat hits fishing boat off Incheon; captain missing",
          body="The 9.77-ton Minseong 2's captain, in his 50s, is missing; 7 aboard the tug were rescued.",
          src="Yonhap - Korea JoongAng Daily"),
-    dict(place="SHARIATPUR", field="UNREST", region="SOUTH ASIA", tier="REPORTED",
-         badge="2 KILLED", scene="crowd",
-         title="Two killed in Bangladesh clashes over Hasina's return",
-         body="Violence in Shariatpur and Gopalganj ahead of her planned Dec 16 return.",
-         src="Al Jazeera - AFP"),
 ]
 
 ALSO = [
+    ("STRAIT OF HORMUZ", "MARITIME", "MIDDLE EAST", "CLAIM", "Iran claims tanker hit mine off Hormuz"),
+    ("TAIPEI", "ELECTIONS", "EAST ASIA", "CONFIRMED", "Taiwan final count: KMT 11, DPP 10"),
+    ("SHARIATPUR", "UNREST", "SOUTH ASIA", "REPORTED", "Two killed in Bangladesh Hasina clashes"),
     ("GAZA", "DIPLOMACY", "MIDDLE EAST", "OFFICIAL", "Israel approves pilot Gaza stabilisation force"),
     ("BAGHDAD", "JUSTICE", "MIDDLE EAST", "OFFICIAL", "Iraq jails 7 French IS members for life"),
     ("BERN", "REFERENDUM", "EUROPE", "OFFICIAL", "Swiss ease arms exports, ban loud fireworks"),
@@ -193,18 +203,19 @@ NUMBERS = [
 TIMELINE = [
     ("03:15", "Incheon search under way"),
     ("04:00", "Myanmar toll hits 60"),
-    ("09:36", "Tsing Yi warehouse fire"),
     ("14:11", "Sudan drone strikes reported"),
+    ("17:33", "Zelensky offers ceasefire"),
     ("18:00", "Sebit lifts off in Brazil"),
     ("\u224822:30", "Sanchez concedes in Madrid"),
 ]
 
 DATECHECK = [
-    ("NOT 28 NOV:", "Taiwan vote - Victoria landslide - Kunar blast - Russia drone claim - "
-     "Macy's parade - LA quake - OpenAI v Apple - Honduras bus crash - Iran-Iraq warning - borehole rescue."),
-    ("NOT YET:", "Duterte ICC trial (Mon 30) - Chess Game 6 (Mon 30) - Estonia bus link ends (Dec 1) - "
-     "Dangote listing (Dec 1) - Hasina returns (Dec 16) - Spain parliament sits (Dec 23)."),
-    ("MYANMAR:", "Strikes were Nov 26-28; the 60-dead toll is Sunday's count."),
+    ("NOT 28 NOV:", "Victoria landslide - Kunar blast - Russia drone claim - Macy's parade - "
+     "LA quake - OpenAI v Apple - Iran-Iraq warning."),
+    ("NOT YET:", "Duterte trial (Mon 30) - Chess Game 6 (Mon 30) - Estonia bus link (Dec 1) - "
+     "Dangote listing (Dec 1) - Hasina returns (Dec 16) - Spain parliament (Dec 23)."),
+    ("COUNTED AS 29 NOV:", "Taiwan count: votes 28 Nov, count out 29 Nov. Hormuz claim: hit Sat night, "
+     "reported Sun. Myanmar toll: strikes 26-28 Nov, toll Sun's count."),
 ]
 
 HOWSURE = [
@@ -353,6 +364,16 @@ def _scene_into(d, box, kind, accent):
         d.arc([cx - 18, cy - 18, cx + 18, cy + 18], 300, 60, fill=(255, 255, 255), width=2)
         d.arc([cx - 18, cy - 18, cx + 18, cy + 18], 120, 240, fill=(255, 255, 255), width=2)
         d.line([cx + 22, cy + 10, cx + 44, cy - 12], fill=INK, width=3)
+    elif kind == "dove":
+        d.ellipse([cx - 42, cy - 8, cx + 18, cy + 10], fill=(255, 255, 255))
+        d.ellipse([cx + 14, cy - 16, cx + 30, cy - 2], fill=(255, 255, 255))
+        d.polygon([(cx + 30, cy - 10), (cx + 38, cy - 7), (cx + 30, cy - 5)], fill=GOLD)
+        d.ellipse([cx + 21, cy - 11, cx + 24, cy - 8], fill=INK)
+        d.polygon([(cx - 34, cy - 6), (cx - 8, cy - 26), (cx + 6, cy - 8)], fill=(200, 210, 225))
+        d.polygon([(cx - 42, cy - 2), (cx - 58, cy + 8), (cx - 42, cy + 8)], fill=(255, 255, 255))
+        d.line([cx - 30, cy + 18, cx + 30, cy + 18], fill=TEAL, width=2)
+        for lx in (cx - 22, cx - 4, cx + 14):
+            d.ellipse([lx - 5, cy + 14, lx + 5, cy + 20], fill=TEAL)
     elif kind == "boat":
         d.polygon([(cx - 40, cy + 2), (cx + 40, cy + 2), (cx + 28, cy + 20), (cx - 28, cy + 20)], fill=NAVY)
         d.line([cx, cy + 2, cx, cy - 22], fill=INK, width=3)
@@ -481,7 +502,7 @@ def build():
 
     # date + subtitle + map
     d.text((14, 36), "Sunday 29 November 2026", font=T["date"], fill=INK)
-    sub = "Spain swings right \u00b7 Pakistan troops to Saudi Arabia \u00b7 OPEC+ no deal on 2027 output"
+    sub = "Spain swings right \u00b7 Pakistan troops to Saudi Arabia \u00b7 Zelensky ceasefire offer"
     d.text((14, 88), clip(d, sub, T["sub"], 660), font=T["sub"], fill=RED)
     paint_map(d, 700, 36)
 
@@ -520,10 +541,10 @@ def build():
     col_w = (W - 24 - 2 * 14) // 3
     for col in range(3):
         cx0 = 12 + col * (col_w + 14)
-        for r in range(10):
-            idx = col * 10 + r
+        for r in range(11):
+            idx = col * 11 + r
             place, field, _reg, tier, head = ALSO[idx]
-            ry = 688 + r * 22
+            ry = 688 + r * 20
             d.text((cx0, ry), f"{14 + idx}.", font=T["also_n"], fill=RED)
             cw = int(text_w(d, tier, T["tier"])) + 10
             hw = col_w - 24 - cw - 4
@@ -550,8 +571,8 @@ def build():
         hy += 12
 
     # footer
-    foot1 = "All 43 stories happened or were first reported on Sunday 29 November 2026 (UTC). Sources as named on each card."
-    foot2 = "Main stories: 3 OFFICIAL \u00b7 3 CONFIRMED \u00b7 7 REPORTED \u00b7 0 CLAIM. Drawn scenes are illustrations, not photos."
+    foot1 = "All 46 stories happened or were first reported on Sunday 29 November 2026 (UTC). Sources as named on each card."
+    foot2 = "Main stories: 3 OFFICIAL \u00b7 4 CONFIRMED \u00b7 6 REPORTED \u00b7 0 CLAIM. Drawn scenes are illustrations, not photos."
     d.text(((W - text_w(d, foot1, T["foot"])) // 2, 986), foot1, font=T["foot"], fill=GREY)
     d.text(((W - text_w(d, foot2, T["foot"])) // 2, 1000), foot2, font=T["foot"], fill=GREY)
     return img
